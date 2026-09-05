@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Registration Successful | SignVerify AI</title>
+
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+
+        body {
+
+            font-family: Arial, sans-serif;
+
+            min-height: 100vh;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #06172d,
+                    #0b2d52,
+                    #0875c9
+                );
+
+            color: #172033;
+
+            overflow-x: hidden;
+        }
+
+
+        /* =================================================
+           BACKGROUND EFFECTS
+        ================================================= */
+
+        body::before {
+
+            content: "";
+
+            position: fixed;
+
+            width: 420px;
+
+            height: 420px;
+
+            border-radius: 50%;
+
+            background: rgba(53, 167, 255, 0.14);
+
+            top: -170px;
+
+            left: -130px;
+
+            filter: blur(10px);
+
+            pointer-events: none;
+        }
+
+
+        body::after {
+
+            content: "";
+
+            position: fixed;
+
+            width: 380px;
+
+            height: 380px;
+
+            border-radius: 50%;
+
+            background: rgba(0, 220, 255, 0.10);
+
+            right: -130px;
+
+            bottom: -150px;
+
+            filter: blur(10px);
+
+            pointer-events: none;
+        }
+
+
+        /* =================================================
+           NAVBAR
+        ================================================= */
+
+        nav {
+
+            height: 74px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            padding: 0 7%;
+
+            position: relative;
+
+            z-index: 5;
+        }
+
+
+        .logo {
+
+            color: white;
+
+            font-size: 25px;
+
+            font-weight: bold;
+        }
+
+
+        .logo span {
+
+            color: #48b7ff;
+        }
+
+
+        .home-link {
+
+            color: white;
+
+            text-decoration: none;
+
+            padding: 10px 18px;
+
+            border: 1px solid rgba(255,255,255,0.30);
+
+            border-radius: 8px;
+
+            transition: 0.3s;
+        }
+
+
+        .home-link:hover {
+
+            background: white;
+
+            color: #0875c9;
+        }
+
+
+        /* =================================================
+           MAIN
+        ================================================= */
+
+        .page {
+
+            min-height: calc(100vh - 74px);
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            padding: 35px 20px 50px;
+
+            position: relative;
+
+            z-index: 2;
+        }
+
+
+        /* =================================================
+           SUCCESS CARD
+        ================================================= */
+
+        .success-card {
+
+            width: 680px;
+
+            max-width: 100%;
+
+            background: rgba(255,255,255,0.98);
+
+            border-radius: 24px;
+
+            padding: 42px;
+
+            text-align: center;
+
+            box-shadow:
+                0 30px 80px rgba(0,0,0,0.30);
+
+            animation: cardAppear 0.7s ease;
+        }
+
+
+        /* =================================================
+           SUCCESS CHECK
+        ================================================= */
+
+        .success-circle {
+
+            width: 86px;
+
+            height: 86px;
+
+            margin: 0 auto 20px;
+
+            border-radius: 50%;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            background: #e7f8ef;
+
+            border: 6px solid #d1f0df;
+
+            color: #159957;
+
+            font-size: 44px;
+
+            font-weight: bold;
+
+            animation: checkAppear 0.7s ease 0.2s both;
+        }
+
+
+        .success-card h1 {
+
+            font-size: 32px;
+
+            color: #172033;
+
+            margin-bottom: 10px;
+        }
+
+
+        .welcome {
+
+            color: #697789;
+
+            line-height: 1.6;
+
+            margin-bottom: 28px;
+
+            font-size: 16px;
+        }
+
+
+        .welcome strong {
+
+            color: #0875c9;
+        }
+
+
+        /* =================================================
+           ACCOUNT DETAILS
+        ================================================= */
+
+        .details-card {
+
+            background: #f7faff;
+
+            border: 1px solid #e1e8f0;
+
+            border-radius: 16px;
+
+            padding: 23px;
+
+            text-align: left;
+
+            margin-bottom: 18px;
+        }
+
+
+        .details-heading {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 10px;
+
+            font-size: 17px;
+
+            font-weight: bold;
+
+            margin-bottom: 17px;
+
+            color: #172033;
+        }
+
+
+        .details-heading-icon {
+
+            width: 36px;
+
+            height: 36px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            border-radius: 9px;
+
+            background: #e3f3ff;
+
+            font-size: 18px;
+        }
+
+
+        .detail {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            gap: 20px;
+
+            padding: 12px 0;
+
+            border-bottom: 1px solid #e3eaf2;
+        }
+
+
+        .detail:last-child {
+
+            border-bottom: none;
+
+            padding-bottom: 0;
+        }
+
+
+        .detail-label {
+
+            color: #718096;
+
+            font-size: 14px;
+        }
+
+
+        .detail-value {
+
+            color: #172033;
+
+            font-size: 14px;
+
+            font-weight: bold;
+
+            text-align: right;
+
+            word-break: break-word;
+        }
+
+
+        /* =================================================
+           SIGNATURE SUCCESS
+        ================================================= */
+
+        .signature-success {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 15px;
+
+            text-align: left;
+
+            padding: 18px;
+
+            background: #eaf9f0;
+
+            border: 1px solid #ccebd9;
+
+            border-radius: 14px;
+
+            margin-bottom: 18px;
+        }
+
+
+        .signature-icon {
+
+            min-width: 50px;
+
+            width: 50px;
+
+            height: 50px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            border-radius: 11px;
+
+            background: #159957;
+
+            color: white;
+
+            font-size: 23px;
+        }
+
+
+        .signature-success h3 {
+
+            color: #147a48;
+
+            font-size: 16px;
+
+            margin-bottom: 5px;
+        }
+
+
+        .signature-success p {
+
+            color: #547064;
+
+            font-size: 13px;
+
+            line-height: 1.5;
+        }
+
+
+        /* =================================================
+           ACCOUNT READY
+        ================================================= */
+
+        .ready-box {
+
+            display: flex;
+
+            align-items: flex-start;
+
+            gap: 12px;
+
+            padding: 16px;
+
+            background: #eef7ff;
+
+            border: 1px solid #d5eaff;
+
+            border-radius: 13px;
+
+            text-align: left;
+
+            margin-bottom: 25px;
+        }
+
+
+        .ready-icon {
+
+            font-size: 21px;
+        }
+
+
+        .ready-box strong {
+
+            display: block;
+
+            color: #0875c9;
+
+            margin-bottom: 4px;
+        }
+
+
+        .ready-box p {
+
+            color: #64748b;
+
+            font-size: 13px;
+
+            line-height: 1.5;
+        }
+
+
+        /* =================================================
+           BUTTONS
+        ================================================= */
+
+        .buttons {
+
+            display: flex;
+
+            justify-content: center;
+
+            align-items: center;
+
+            gap: 12px;
+
+            flex-wrap: wrap;
+        }
+
+
+        .button {
+
+            display: inline-block;
+
+            padding: 14px 25px;
+
+            border-radius: 10px;
+
+            text-decoration: none;
+
+            font-size: 14px;
+
+            font-weight: bold;
+
+            transition: 0.3s;
+        }
+
+
+        .login-button {
+
+            color: white;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #1687e8,
+                    #0875c9
+                );
+
+            box-shadow:
+                0 8px 20px rgba(22,135,232,0.25);
+        }
+
+
+        .login-button:hover {
+
+            transform: translateY(-2px);
+
+            box-shadow:
+                0 12px 25px rgba(22,135,232,0.35);
+        }
+
+
+        .home-button {
+
+            color: #1687e8;
+
+            background: white;
+
+            border: 1px solid #1687e8;
+        }
+
+
+        .home-button:hover {
+
+            background: #eef7ff;
+        }
+
+
+        /* =================================================
+           SECURITY
+        ================================================= */
+
+        .security {
+
+            margin-top: 25px;
+
+            padding-top: 18px;
+
+            border-top: 1px solid #e5eaf0;
+
+            color: #8a97a8;
+
+            font-size: 12px;
+
+            line-height: 1.5;
+        }
+
+
+        /* =================================================
+           ANIMATIONS
+        ================================================= */
+
+        @keyframes cardAppear {
+
+            from {
+
+                opacity: 0;
+
+                transform:
+                    translateY(25px)
+                    scale(0.98);
+            }
+
+            to {
+
+                opacity: 1;
+
+                transform:
+                    translateY(0)
+                    scale(1);
+            }
+        }
+
+
+        @keyframes checkAppear {
+
+            from {
+
+                transform: scale(0.5);
+
+                opacity: 0;
+            }
+
+            to {
+
+                transform: scale(1);
+
+                opacity: 1;
+            }
+        }
+
+
+        /* =================================================
+           MOBILE
+        ================================================= */
+
+        @media(max-width: 650px) {
+
+            nav {
+
+                padding: 0 5%;
+            }
+
+
+            .success-card {
+
+                padding: 30px 20px;
+
+                border-radius: 20px;
+            }
+
+
+            .success-card h1 {
+
+                font-size: 27px;
+            }
+
+
+            .detail {
+
+                flex-direction: column;
+
+                gap: 5px;
+            }
+
+
+            .detail-value {
+
+                text-align: left;
+            }
+
+
+            .signature-success {
+
+                align-items: flex-start;
+            }
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<!-- =====================================================
+     NAVIGATION
+===================================================== -->
+
+<nav>
+
+
+    <div class="logo">
+
+        Sign<span>Verify</span> AI
+
+    </div>
+
+
+    <a
+        href="/"
+        class="home-link"
+    >
+
+        ← Home
+
+    </a>
+
+
+</nav>
+
+
+
+<!-- =====================================================
+     SUCCESS PAGE
+===================================================== -->
+
+<main class="page">
+
+
+    <div class="success-card">
+
+
+        <!-- SUCCESS CHECK -->
+
+        <div class="success-circle">
+
+            ✓
+
+        </div>
+
+
+        <!-- TITLE -->
+
+        <h1>
+
+            Registration Successful!
+
+        </h1>
+
+
+        <p class="welcome">
+
+            Welcome to <strong>SignVerify AI</strong>,
+            <strong>{{ name }}</strong>! 🎉
+
+            <br>
+
+            Your account has been created successfully.
+
+        </p>
+
+
+
+        <!-- ACCOUNT DETAILS -->
+
+        <div class="details-card">
+
+
+            <div class="details-heading">
+
+                <div class="details-heading-icon">
+
+                    👤
+
+                </div>
+
+                Your Registered Details
+
+            </div>
+
+
+            <div class="detail">
+
+
+                <span class="detail-label">
+
+                    Full Name
+
+                </span>
+
+
+                <span class="detail-value">
+
+                    {{ name }}
+
+                </span>
+
+
+            </div>
+
+
+            <div class="detail">
+
+
+                <span class="detail-label">
+
+                    Email Address
+
+                </span>
+
+
+                <span class="detail-value">
+
+                    {{ email }}
+
+                </span>
+
+
+            </div>
+
+
+            <div class="detail">
+
+
+                <span class="detail-label">
+
+                    Phone Number
+
+                </span>
+
+
+                <span class="detail-value">
+
+                    {{ phone }}
+
+                </span>
+
+
+            </div>
+
+
+            <div class="detail">
+
+
+                <span class="detail-label">
+
+                    Account Status
+
+                </span>
+
+
+                <span
+                    class="detail-value"
+                    style="color:#159957;"
+                >
+
+                    ✓ Active
+
+                </span>
+
+
+            </div>
+
+
+        </div>
+
+
+
+        <!-- SIGNATURE STATUS -->
+
+        <div class="signature-success">
+
+
+            <div class="signature-icon">
+
+                ✍
+
+            </div>
+
+
+            <div>
+
+                <h3>
+
+                    5 Genuine Signatures Registered
+
+                </h3>
+
+
+                <p>
+
+                    All five handwritten signature samples
+                    have been successfully uploaded and saved
+                    as your reference signatures.
+
+                </p>
+
+            </div>
+
+
+        </div>
+
+
+
+        <!-- NEXT STEP -->
+
+        <div class="ready-box">
+
+
+            <div class="ready-icon">
+
+                🚀
+
+            </div>
+
+
+            <div>
+
+                <strong>
+
+                    Your account is ready!
+
+                </strong>
+
+
+                <p>
+
+                    Continue to Login and access your
+                    SignVerify AI dashboard to begin
+                    signature verification.
+
+                </p>
+
+            </div>
+
+
+        </div>
+
+
+
+        <!-- BUTTONS -->
+
+        <div class="buttons">
+
+
+            <a
+                href="/login"
+                class="button login-button"
+            >
+
+                Continue to Login →
+
+            </a>
+
+
+            <a
+                href="/"
+                class="button home-button"
+            >
+
+                Back to Home
+
+            </a>
+
+
+        </div>
+
+
+
+        <!-- SECURITY MESSAGE -->
+
+        <div class="security">
+
+            🛡️ Your password is securely protected.
+            Your five genuine signatures are stored for
+            future signature verification.
+
+        </div>
+
+
+    </div>
+
+</main>
+
+
+</body>
+
+</html>

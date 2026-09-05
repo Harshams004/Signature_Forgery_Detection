@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Login Successful | SignVerify AI</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+
+            font-family: Arial, sans-serif;
+
+            min-height: 100vh;
+
+            background: linear-gradient(
+                135deg,
+                #06172d,
+                #0875c9
+            );
+
+            display: flex;
+
+            justify-content: center;
+
+            align-items: center;
+
+            padding: 20px;
+        }
+
+        .card {
+
+            width: 520px;
+
+            max-width: 100%;
+
+            background: white;
+
+            padding: 45px;
+
+            border-radius: 22px;
+
+            text-align: center;
+
+            box-shadow:
+                0 25px 60px rgba(0,0,0,0.25);
+        }
+
+        .logo {
+
+            font-size: 25px;
+
+            font-weight: bold;
+
+            color: #0b1f3a;
+
+            margin-bottom: 30px;
+        }
+
+        .logo span {
+
+            color: #1687e8;
+        }
+
+        .check {
+
+            width: 85px;
+
+            height: 85px;
+
+            margin: auto;
+
+            border-radius: 50%;
+
+            background: #e8f8ef;
+
+            border: 5px solid #ccebd9;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            color: #159957;
+
+            font-size: 45px;
+
+            font-weight: bold;
+
+            margin-bottom: 20px;
+        }
+
+        h1 {
+
+            color: #172033;
+
+            margin-bottom: 12px;
+
+            font-size: 32px;
+        }
+
+        .message {
+
+            color: #687588;
+
+            line-height: 1.6;
+
+            margin-bottom: 25px;
+        }
+
+        .details {
+
+            background: #f5f9ff;
+
+            border: 1px solid #dfe8f1;
+
+            border-radius: 12px;
+
+            padding: 20px;
+
+            text-align: left;
+
+            margin-bottom: 25px;
+        }
+
+        .row {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            padding: 12px 0;
+
+            border-bottom: 1px solid #e2e8f0;
+
+            gap: 20px;
+        }
+
+        .row:last-child {
+
+            border-bottom: none;
+        }
+
+        .label {
+
+            color: #718096;
+        }
+
+        .value {
+
+            font-weight: bold;
+
+            color: #172033;
+
+            text-align: right;
+        }
+
+        .status {
+
+            color: #159957;
+        }
+
+        .button {
+
+            display: inline-block;
+
+            text-decoration: none;
+
+            background: #1687e8;
+
+            color: white;
+
+            padding: 14px 25px;
+
+            border-radius: 9px;
+
+            font-weight: bold;
+
+            transition: 0.3s;
+        }
+
+        .button:hover {
+
+            background: #0875c9;
+
+            transform: translateY(-2px);
+        }
+
+        .home {
+
+            display: block;
+
+            margin-top: 18px;
+
+            color: #1687e8;
+
+            text-decoration: none;
+
+            font-size: 14px;
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="card">
+
+
+    <div class="logo">
+
+        Sign<span>Verify</span> AI
+
+    </div>
+
+
+    <div class="check">
+
+        ✓
+
+    </div>
+
+
+    <h1>
+
+        Login Successful!
+
+    </h1>
+
+
+    <p class="message">
+
+        Welcome back,
+
+        <strong>{{ name }}</strong>!
+
+        <br>
+
+        You have successfully logged into
+        your SignVerify AI account.
+
+    </p>
+
+
+    <div class="details">
+
+
+        <div class="row">
+
+            <span class="label">
+
+                Name
+
+            </span>
+
+            <span class="value">
+
+                {{ name }}
+
+            </span>
+
+        </div>
+
+
+        <div class="row">
+
+            <span class="label">
+
+                Email
+
+            </span>
+
+            <span class="value">
+
+                {{ email }}
+
+            </span>
+
+        </div>
+
+
+        <div class="row">
+
+            <span class="label">
+
+                Login Status
+
+            </span>
+
+            <span class="value status">
+
+                ✓ Authenticated
+
+            </span>
+
+        </div>
+
+
+    </div>
+
+
+    <a
+        href="/dashboard"
+        class="button"
+    >
+
+        Continue to Dashboard →
+
+    </a>
+
+
+    <a
+        href="/"
+        class="home"
+    >
+
+        ← Back to Home
+
+    </a>
+
+
+</div>
+
+
+</body>
+
+</html>

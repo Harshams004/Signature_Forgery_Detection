@@ -1,0 +1,7 @@
+venv/
+__pycache__/
+*.pyc
+signature_verify.db
+uploads/
+.env
+*.pdf

@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard | SignVerify AI</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f8fc;
+            color: #172033;
+        }
+
+        /* ================= NAVBAR ================= */
+
+        nav {
+            height: 72px;
+            background: #0b1f3a;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            padding: 0 6%;
+        }
+
+        .logo {
+            color: white;
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .logo span {
+            color: #35a7ff;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-name {
+            color: #dbe9f7;
+            font-size: 14px;
+        }
+
+        .logout {
+            color: white;
+            text-decoration: none;
+
+            padding: 9px 17px;
+
+            border: 1px solid rgba(255,255,255,0.35);
+
+            border-radius: 8px;
+        }
+
+        .logout:hover {
+            background: white;
+            color: #0b1f3a;
+        }
+
+        /* ================= MAIN ================= */
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 35px 25px;
+        }
+
+        /* ================= WELCOME ================= */
+
+        .welcome {
+            background:
+                linear-gradient(
+                    135deg,
+                    #0b1f3a,
+                    #0875c9
+                );
+
+            color: white;
+
+            border-radius: 20px;
+
+            padding: 32px;
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            margin-bottom: 30px;
+
+            box-shadow:
+                0 12px 30px rgba(0,0,0,0.15);
+        }
+
+        .welcome h1 {
+            font-size: 31px;
+            margin-bottom: 8px;
+        }
+
+        .welcome p {
+            color: #d8e9f8;
+            line-height: 1.6;
+        }
+
+        .status {
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.25);
+
+            padding: 12px 18px;
+
+            border-radius: 10px;
+
+            white-space: nowrap;
+        }
+
+        /* ================= SUMMARY ================= */
+
+        .summary {
+            display: grid;
+
+            grid-template-columns:
+                repeat(3, 1fr);
+
+            gap: 20px;
+
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            background: white;
+
+            padding: 24px;
+
+            border-radius: 16px;
+
+            border: 1px solid #e2eaf2;
+
+            box-shadow:
+                0 7px 22px rgba(0,0,0,0.05);
+        }
+
+        .summary-icon {
+            width: 48px;
+            height: 48px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            background: #e8f5ff;
+
+            border-radius: 12px;
+
+            font-size: 23px;
+
+            margin-bottom: 14px;
+        }
+
+        .summary-card h3 {
+            margin-bottom: 7px;
+        }
+
+        .summary-card p {
+            color: #718096;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        /* ================= SECTION ================= */
+
+        .section {
+            background: white;
+
+            border-radius: 18px;
+
+            padding: 30px;
+
+            border: 1px solid #e2eaf2;
+
+            box-shadow:
+                0 7px 22px rgba(0,0,0,0.05);
+
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            margin-bottom: 8px;
+            font-size: 23px;
+        }
+
+        .section-description {
+            color: #718096;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        /* ================= SIGNATURE CARDS ================= */
+
+        .signature-grid {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(5, 1fr);
+
+            gap: 15px;
+        }
+
+        .signature-card {
+
+            border: 1px solid #dfe7ef;
+
+            border-radius: 13px;
+
+            padding: 15px;
+
+            background: #fafcff;
+
+            text-align: center;
+        }
+
+        .signature-image {
+
+            height: 120px;
+
+            background: white;
+
+            border: 1px solid #e4eaf0;
+
+            border-radius: 9px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            overflow: hidden;
+
+            margin-bottom: 12px;
+
+            color: #8a97a8;
+
+            font-size: 13px;
+        }
+
+        .signature-image img {
+
+            max-width: 100%;
+
+            max-height: 100%;
+
+            object-fit: contain;
+        }
+
+        .signature-number {
+
+            font-weight: bold;
+
+            font-size: 14px;
+
+            color: #172033;
+        }
+
+        .signature-status {
+
+            display: inline-block;
+
+            margin-top: 7px;
+
+            padding: 5px 9px;
+
+            border-radius: 20px;
+
+            background: #e8f8ef;
+
+            color: #159957;
+
+            font-size: 11px;
+
+            font-weight: bold;
+        }
+
+        /* ================= VERIFY ================= */
+
+        .verify-container {
+
+            display: grid;
+
+            grid-template-columns: 1fr 1fr;
+
+            gap: 25px;
+
+            align-items: stretch;
+        }
+
+        .verify-card {
+
+            border: 2px dashed #b9c8d8;
+
+            border-radius: 15px;
+
+            background: #f9fbfe;
+
+            padding: 35px;
+
+            text-align: center;
+
+            display: flex;
+
+            flex-direction: column;
+
+            justify-content: center;
+
+            align-items: center;
+        }
+
+        .verify-icon {
+
+            font-size: 48px;
+
+            margin-bottom: 15px;
+        }
+
+        .verify-card h3 {
+
+            margin-bottom: 8px;
+        }
+
+        .verify-card p {
+
+            color: #718096;
+
+            font-size: 14px;
+
+            line-height: 1.5;
+
+            margin-bottom: 20px;
+        }
+
+        .upload-button {
+
+            display: inline-block;
+
+            padding: 13px 22px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #1687e8,
+                    #0875c9
+                );
+
+            color: white;
+
+            border-radius: 9px;
+
+            font-weight: bold;
+
+            cursor: pointer;
+
+            border: none;
+        }
+
+        .upload-button:hover {
+
+            transform: translateY(-1px);
+        }
+
+        .file-input {
+
+            display: none;
+        }
+
+        /* ================= INFORMATION ================= */
+
+        .info-card {
+
+            background: #eef7ff;
+
+            border: 1px solid #d7eaff;
+
+            border-radius: 14px;
+
+            padding: 22px;
+        }
+
+        .info-card h3 {
+
+            color: #0875c9;
+
+            margin-bottom: 10px;
+        }
+
+        .info-card p {
+
+            color: #5f7084;
+
+            line-height: 1.6;
+
+            font-size: 14px;
+        }
+
+        /* ================= FOOTER ================= */
+
+        footer {
+
+            text-align: center;
+
+            color: #8996a7;
+
+            font-size: 13px;
+
+            padding: 25px;
+        }
+
+        /* ================= RESPONSIVE ================= */
+
+        @media(max-width: 950px) {
+
+            .signature-grid {
+
+                grid-template-columns:
+                    repeat(3, 1fr);
+            }
+
+            .summary {
+
+                grid-template-columns: 1fr;
+            }
+
+            .verify-container {
+
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width: 600px) {
+
+            .welcome {
+
+                flex-direction: column;
+
+                align-items: flex-start;
+
+                gap: 20px;
+            }
+
+            .signature-grid {
+
+                grid-template-columns:
+                    1fr 1fr;
+            }
+
+            .container {
+
+                padding: 25px 15px;
+            }
+        }
+
+        /* ================= ADDED STYLES FOR DYNAMIC VERIFICATION ================= */
+
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.08);
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border-left-color: #0875c9;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .badge-status {
+            display: inline-block;
+            padding: 5px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .badge-genuine {
+            background-color: #e8f8ef;
+            color: #159957;
+        }
+
+        .badge-forged {
+            background-color: #fde8e8;
+            color: #e53e3e;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            margin-top: 15px;
+            background: white;
+        }
+
+        .history-table th {
+            padding: 14px 12px;
+            border-bottom: 2px solid #e2eaf2;
+            color: #718096;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .history-table td {
+            padding: 14px 12px;
+            border-bottom: 1px solid #edf2f7;
+            font-size: 14px;
+            color: #2d3748;
+        }
+
+        .history-table tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .view-btn {
+            background-color: #0875c9;
+            color: white;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+            transition: all 0.2s ease;
+        }
+
+        .view-btn:hover {
+            background-color: #065b9e;
+            transform: translateY(-1px);
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 10000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(11, 31, 58, 0.9);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-container {
+            position: relative;
+            background: white;
+            padding: 24px;
+            border-radius: 16px;
+            max-width: 800px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            margin: auto;
+        }
+
+        .modal-content-img {
+            max-width: 100%;
+            max-height: 550px;
+            object-fit: contain;
+            border-radius: 8px;
+            border: 1px solid #e2eaf2;
+            margin-top: 10px;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            color: #a0aec0;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .close-modal:hover {
+            color: #1a202c;
+        }
+
+        .modal-caption {
+            margin-top: 15px;
+            font-size: 14px;
+            color: #4a5568;
+            font-weight: 600;
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<!-- ================= NAVBAR ================= -->
+
+<nav>
+
+    <div class="logo">
+
+        Sign<span>Verify</span> AI
+
+    </div>
+
+
+    <div class="nav-right">
+
+        <span class="user-name">
+
+            👤 {{ name }}
+
+        </span>
+
+
+        <a
+            href="/logout"
+            class="logout"
+        >
+
+            Logout
+
+        </a>
+
+    </div>
+
+</nav>
+
+
+
+<!-- ================= MAIN ================= -->
+
+<div class="container">
+
+
+    <!-- WELCOME -->
+
+    <section class="welcome">
+
+        <div>
+
+            <h1>
+
+                Welcome, {{ name }}! 👋
+
+            </h1>
+
+            <p>
+
+                Your Signature Forgery Detection
+                workspace is ready.
+
+            </p>
+
+        </div>
+
+
+        <div class="status">
+
+            ✓ Account Verified
+
+        </div>
+
+    </section>
+
+
+
+    <!-- SUMMARY -->
+
+    <section class="summary">
+
+
+        <div class="summary-card">
+
+            <div class="summary-icon">
+
+                ✍️
+
+            </div>
+
+            <h3>
+
+                Reference Signatures
+
+            </h3>
+
+            <p>
+
+                <strong>5 genuine signatures</strong>
+                are registered for your account.
+
+            </p>
+
+        </div>
+
+
+        <div class="summary-card">
+
+            <div class="summary-icon">
+
+                🤖
+
+            </div>
+
+            <h3>
+
+                AI Verification
+
+            </h3>
+
+            <p>
+
+                Compare a new signature against
+                your registered reference samples.
+
+            </p>
+
+        </div>
+
+
+        <div class="summary-card">
+
+            <div class="summary-icon">
+
+                🔐
+
+            </div>
+
+            <h3>
+
+                Secure Account
+
+            </h3>
+
+            <p>
+
+                Your account and reference signature
+                data are securely managed.
+
+            </p>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- REGISTERED SIGNATURES -->
+
+    <section class="section">
+
+
+        <h2 class="section-title">
+
+            Your Registered Signatures
+
+        </h2>
+
+
+        <p class="section-description">
+
+            These five genuine signatures were provided
+            during registration and will be used as
+            reference samples during verification.
+
+        </p>
+
+
+        <div class="signature-grid">
+
+
+            <!-- SIGNATURE 1 -->
+
+            <div class="signature-card">
+
+                <div class="signature-image">
+
+                    <img
+                        src="/uploads/{{ email|replace('@','_')|replace('.','_') }}/signature_1.png"
+                        alt="Signature 1"
+                    >
+
+                </div>
+
+                <div class="signature-number">
+
+                    Signature 1
+
+                </div>
+
+                <span class="signature-status">
+
+                    ✓ Genuine
+
+                </span>
+
+            </div>
+
+
+
+            <!-- SIGNATURE 2 -->
+
+            <div class="signature-card">
+
+                <div class="signature-image">
+
+                    <img
+                        src="/uploads/{{ email|replace('@','_')|replace('.','_') }}/signature_2.png"
+                        alt="Signature 2"
+                    >
+
+                </div>
+
+                <div class="signature-number">
+
+                    Signature 2
+
+                </div>
+
+                <span class="signature-status">
+
+                    ✓ Genuine
+
+                </span>
+
+            </div>
+
+
+
+            <!-- SIGNATURE 3 -->
+
+            <div class="signature-card">
+
+                <div class="signature-image">
+
+                    <img
+                        src="/uploads/{{ email|replace('@','_')|replace('.','_') }}/signature_3.png"
+                        alt="Signature 3"
+                    >
+
+                </div>
+
+                <div class="signature-number">
+
+                    Signature 3
+
+                </div>
+
+                <span class="signature-status">
+
+                    ✓ Genuine
+
+                </span>
+
+            </div>
+
+
+
+            <!-- SIGNATURE 4 -->
+
+            <div class="signature-card">
+
+                <div class="signature-image">
+
+                    <img
+                        src="/uploads/{{ email|replace('@','_')|replace('.','_') }}/signature_4.png"
+                        alt="Signature 4"
+                    >
+
+                </div>
+
+                <div class="signature-number">
+
+                    Signature 4
+
+                </div>
+
+                <span class="signature-status">
+
+                    ✓ Genuine
+
+                </span>
+
+            </div>
+
+
+
+            <!-- SIGNATURE 5 -->
+
+            <div class="signature-card">
+
+                <div class="signature-image">
+
+                    <img
+                        src="/uploads/{{ email|replace('@','_')|replace('.','_') }}/signature_5.png"
+                        alt="Signature 5"
+                    >
+
+                </div>
+
+                <div class="signature-number">
+
+                    Signature 5
+
+                </div>
+
+                <span class="signature-status">
+
+                    ✓ Genuine
+
+                </span>
+
+            </div>
+
+
+        </div>
+
+    </section>
+
+
+
+    <!-- VERIFY NEW SIGNATURE -->
+
+    <section class="section">
+
+
+        <h2 class="section-title">
+
+            Verify a New Signature
+
+        </h2>
+
+
+        <p class="section-description">
+
+            Upload a new handwritten signature to compare
+            it against your registered genuine signatures.
+
+        </p>
+
+
+        <div class="verify-container">
+
+
+            <div class="verify-card" id="drop-zone" style="transition: all 0.2s ease;">
+
+                <div id="default-upload-state">
+                    <div class="verify-icon">
+                        🔍
+                    </div>
+
+                    <h3>
+                        Upload Signature
+                    </h3>
+
+                    <p>
+                        Select or drag & drop a handwritten signature image (.png, .jpg, .jpeg) for verification.
+                    </p>
+
+                    <label
+                        for="new-signature"
+                        class="upload-button"
+                    >
+                        Choose Signature
+                    </label>
+
+                    <input
+                        type="file"
+                        id="new-signature"
+                        class="file-input"
+                        accept=".png,.jpg,.jpeg"
+                    >
+                </div>
+
+                <div id="loader-state" style="display: none; padding: 20px 0;">
+                    <div class="spinner"></div>
+                    <h3 style="margin-top: 20px; color: #0875c9; font-size: 18px;">
+                        Analyzing Signature...
+                    </h3>
+                    <p style="font-size: 13px; color: #718096; margin-top: 8px; line-height: 1.5;">
+                        AI is performing grayscale binarization, bounding box alignment, structural similarity indexing, and ORB feature keypoint matching.
+                    </p>
+                </div>
+
+            </div>
+
+
+
+            <div class="info-card" id="info-panel">
+
+                <h3>
+
+                    🤖 How Verification Works
+
+                </h3>
+
+
+                <p>
+
+                    Your uploaded signature will be
+                    preprocessed and compared with the
+                    five genuine reference signatures.
+
+                    <br><br>
+
+                    The AI model will calculate a similarity
+                    score and determine whether the signature
+                    is likely to be <strong>Genuine</strong>
+                    or <strong>Forged</strong>.
+
+                    <br><br>
+
+                    <strong>
+                        Verification result will appear here
+                        after you upload a signature.
+                    </strong>
+
+                </p>
+
+            </div>
+
+            <!-- Result panel (hidden by default) -->
+            <div class="info-card" id="result-panel" style="display: none; background: white; border: 1px solid #e2eaf2; text-align: left; padding: 25px;">
+                
+                <h3 style="color: #172033; font-size: 19px; margin-bottom: 15px; display: flex; align-items: center; gap: 8px;">
+                    📊 Verification Summary
+                </h3>
+
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px;">
+                    <div>
+                        <div id="result-status-badge" class="badge-status badge-genuine" style="font-size: 13px; padding: 6px 14px; border-radius: 20px;">
+                            Genuine
+                        </div>
+                        <p style="font-size: 12px; color: #718096; margin-top: 6px; font-weight: 500;" id="match-ref-text">
+                            Closest reference: Signature #1
+                        </p>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="font-size: 28px; font-weight: bold; color: #0875c9;" id="confidence-percentage">
+                            95.20%
+                        </div>
+                        <div style="font-size: 10px; color: #718096; text-transform: uppercase; letter-spacing: 0.5px; font-weight: bold;">
+                            Confidence Score
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Progress bar -->
+                <div style="height: 8px; width: 100%; background: #edf2f7; border-radius: 4px; overflow: hidden; margin-bottom: 20px;">
+                    <div id="confidence-bar" style="height: 100%; width: 0%; background: linear-gradient(90deg, #3182ce, #319795); transition: width 0.6s ease;"></div>
+                </div>
+                
+                <!-- Details -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; font-size: 13px; border-bottom: 1px solid #edf2f7; padding-bottom: 15px;">
+                    <div>
+                        <span style="color: #718096; font-size: 12px;">Structural Similarity (SSIM):</span>
+                        <strong style="display: block; font-size: 14px; color: #2d3748; margin-top: 2px;" id="val-ssim">89.4%</strong>
+                    </div>
+                    <div>
+                        <span style="color: #718096; font-size: 12px;">Feature Keypoint Match:</span>
+                        <strong style="display: block; font-size: 14px; color: #2d3748; margin-top: 2px;" id="val-orb">95.6%</strong>
+                    </div>
+                    <div>
+                        <span style="color: #718096; font-size: 12px;">Signature Consistency:</span>
+                        <strong style="display: block; font-size: 14px; color: #2d3748; margin-top: 2px;" id="val-consistency">82.1%</strong>
+                    </div>
+                    <div>
+                        <span style="color: #718096; font-size: 12px;">AI Decision Threshold:</span>
+                        <strong style="display: block; font-size: 14px; color: #2d3748; margin-top: 2px;" id="val-threshold">69.8%</strong>
+                    </div>
+                </div>
+                
+                <!-- Verification Comparison Plot -->
+                <div>
+                    <h4 style="font-size: 13px; margin-bottom: 6px; color: #4a5568; font-weight: bold;">
+                        🔍 Feature Junction Alignment
+                    </h4>
+                    <p style="font-size: 11px; color: #718096; margin-bottom: 10px; line-height: 1.4;">
+                        Click the diagram to view feature matches in detail. Green lines represent matching signature curves.
+                    </p>
+                    <div style="background: #f7fafc; border: 1px solid #edf2f7; border-radius: 8px; padding: 5px; text-align: center; overflow: hidden;">
+                        <img id="comparison-img" src="" alt="Junction Matches" style="max-width: 100%; max-height: 180px; object-fit: contain; display: block; margin: 0 auto; cursor: pointer; border-radius: 4px; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1.0)'">
+                    </div>
+                </div>
+
+                <!-- PDF Report Download Button -->
+                <div style="margin-top: 22px; text-align: center;">
+                    <a id="download-pdf-btn" href="/download_latest_report" target="_blank" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; background: linear-gradient(135deg, #0b1f3a, #0875c9); color: white; padding: 12px 20px; border-radius: 10px; font-weight: bold; text-decoration: none; font-size: 14px; box-shadow: 0 4px 14px rgba(8,117,201,0.25); transition: all 0.2s ease;">
+                        📄 Download Forensic PDF Report
+                    </a>
+                </div>
+
+            </div>
+
+
+        </div>
+
+    </section>
+
+
+    <!-- VERIFICATION HISTORY -->
+
+    <section class="section">
+
+        <h2 class="section-title">
+
+            Verification History
+
+        </h2>
+
+        <p class="section-description">
+
+            A log of all signatures verified in this workspace.
+
+        </p>
+
+        <div style="overflow-x: auto; margin-top: 15px;">
+
+            <table class="history-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Date & Time</th>
+                        <th>File Name</th>
+                        <th>AI Decision</th>
+                        <th>Confidence</th>
+                        <th>Verification Map</th>
+                        <th>Actions</th>
+                    </tr>
+
+                </thead>
+
+                <tbody id="history-tbody">
+
+                    <tr>
+                        <td colspan="6" style="padding: 20px; text-align: center; color: #a0aec0;">
+                            Loading verification history...
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- ACCOUNT -->
+
+    <section class="section">
+
+
+        <h2 class="section-title">
+
+            Account Information
+
+        </h2>
+
+
+        <div class="info-card">
+
+            <h3>
+
+                👤 {{ name }}
+
+            </h3>
+
+
+            <p>
+
+                Registered Email:
+                <strong>{{ email }}</strong>
+
+                <br><br>
+
+                Account Status:
+                <strong>Active ✓</strong>
+
+            </p>
+
+        </div>
+
+    </section>
+
+
+</div>
+
+
+
+<!-- ================= MODAL ================= -->
+
+<div id="image-modal" class="modal">
+
+    <div class="modal-container">
+
+        <span class="close-modal">&times;</span>
+
+        <h3 id="modal-title" style="color: #0b1f3a; font-size: 18px; margin-bottom: 10px;">
+            Signature Comparison Match
+        </h3>
+
+        <div style="display: flex; justify-content: space-between; font-size: 13px; color: #718096; border-bottom: 1px solid #edf2f7; padding-bottom: 10px; margin-bottom: 10px;">
+            <span>Left: Uploaded Query Signature</span>
+            <span>Right: Closest Genuine Signature Match</span>
+        </div>
+
+        <img class="modal-content-img" id="modal-img" src="" alt="Signature Comparison">
+
+        <div class="modal-caption" id="modal-caption"></div>
+
+    </div>
+
+</div>
+
+
+
+<!-- ================= FOOTER ================= -->
+
+<footer>
+
+    © 2026 SignVerify AI |
+    Signature Forgery Detection System
+
+</footer>
+
+
+
+<!-- ================= JS SCRIPT ================= -->
+
+<script>
+
+    document.addEventListener("DOMContentLoaded", function() {
+
+        const fileInput = document.getElementById("new-signature");
+        const dropZone = document.getElementById("drop-zone");
+        const defaultState = document.getElementById("default-upload-state");
+        const loaderState = document.getElementById("loader-state");
+        const infoPanel = document.getElementById("info-panel");
+        const resultPanel = document.getElementById("result-panel");
+        
+        // Results fields
+        const resultBadge = document.getElementById("result-status-badge");
+        const matchRefText = document.getElementById("match-ref-text");
+        const confidencePercentage = document.getElementById("confidence-percentage");
+        const confidenceBar = document.getElementById("confidence-bar");
+        const valSsim = document.getElementById("val-ssim");
+        const valOrb = document.getElementById("val-orb");
+        const valConsistency = document.getElementById("val-consistency");
+        const valThreshold = document.getElementById("val-threshold");
+        const comparisonImg = document.getElementById("comparison-img");
+
+        // Modal fields
+        const modal = document.getElementById("image-modal");
+        const modalImg = document.getElementById("modal-img");
+        const modalCaption = document.getElementById("modal-caption");
+        const closeModalBtn = document.querySelector(".close-modal");
+
+        // 1. Drag & Drop events
+        ["dragenter", "dragover"].forEach(eventName => {
+            dropZone.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropZone.style.borderColor = "#0875c9";
+                dropZone.style.background = "#eef7ff";
+            }, false);
+        });
+
+        ["dragleave", "drop"].forEach(eventName => {
+            dropZone.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropZone.style.borderColor = "#b9c8d8";
+                dropZone.style.background = "#f9fbfe";
+            }, false);
+        });
+
+        dropZone.addEventListener("drop", (e) => {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            if (files.length > 0) {
+                handleFileUpload(files[0]);
+            }
+        });
+
+        // 2. Select file events
+        fileInput.addEventListener("change", function(e) {
+            if (this.files.length > 0) {
+                handleFileUpload(this.files[0]);
+            }
+        });
+
+        // 3. File upload handler
+        function handleFileUpload(file) {
+            // Validate file type
+            const allowedTypes = ["image/png", "image/jpeg", "image/jpg"];
+            if (!allowedTypes.includes(file.type)) {
+                alert("Please upload a PNG or JPEG image file.");
+                return;
+            }
+
+            // Show loading state
+            defaultState.style.display = "none";
+            loaderState.style.display = "block";
+            
+            // Build form data
+            const formData = new FormData();
+            formData.append("new-signature", file);
+
+            // Fetch request to backend
+            fetch("/verify", {
+                method: "POST",
+                body: formData
+            })
+            .then(response => {
+                if (!response.ok) {
+                    return response.json().then(err => {
+                        throw new Error(err.message || "Failed to process verification.");
+                    });
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.status === "success") {
+                    displayResults(data);
+                    loadVerificationHistory();
+                } else {
+                    throw new Error(data.message || "Unknown verification error.");
+                }
+            })
+            .catch(error => {
+                alert("Error: " + error.message);
+                resetUploadBox();
+            });
+        }
+
+        function resetUploadBox() {
+            fileInput.value = "";
+            defaultState.style.display = "block";
+            loaderState.style.display = "none";
+        }
+
+        // 4. Populate results panel
+        function displayResults(data) {
+            // Reset upload box inputs
+            resetUploadBox();
+
+            // Set badge
+            if (data.result === "Genuine") {
+                resultBadge.className = "badge-status badge-genuine";
+                resultBadge.textContent = "✓ Genuine Signature";
+            } else {
+                resultBadge.className = "badge-status badge-forged";
+                resultBadge.textContent = "✗ Forged / Suspicious";
+            }
+
+            // Set match references
+            matchRefText.textContent = `Closest reference: Signature #${data.best_match_idx}`;
+            confidencePercentage.textContent = `${data.confidence.toFixed(2)}%`;
+            confidenceBar.style.width = `${data.confidence}%`;
+            
+            // Set details
+            valSsim.textContent = `${data.ssim.toFixed(2)}%`;
+            valOrb.textContent = `${data.orb.toFixed(2)}%`;
+            valConsistency.textContent = `${data.consistency.toFixed(2)}%`;
+            valThreshold.textContent = `${data.threshold.toFixed(2)}%`;
+
+            // Set image comparison
+            comparisonImg.src = data.match_image + "?t=" + new Date().getTime(); // Avoid browser cache
+            comparisonImg.onclick = function() {
+                openModal(data.match_image, `${data.result} Signature - Confidence: ${data.confidence.toFixed(2)}% (Closest Match: Reference Signature #${data.best_match_idx})`);
+            };
+
+            // Set PDF report link
+            const pdfBtn = document.getElementById("download-pdf-btn");
+            if (data.verification_id) {
+                pdfBtn.href = `/download_report/${data.verification_id}`;
+            } else {
+                pdfBtn.href = `/download_latest_report`;
+            }
+
+            // Switch panels
+            infoPanel.style.display = "none";
+            resultPanel.style.display = "block";
+        }
+
+        // 5. Load history records
+        function loadVerificationHistory() {
+            fetch("/api/verifications")
+            .then(response => response.json())
+            .then(data => {
+                const tbody = document.getElementById("history-tbody");
+                tbody.innerHTML = "";
+
+                if (data.status === "success" && data.verifications.length > 0) {
+                    data.verifications.forEach(item => {
+                        const row = document.createElement("tr");
+
+                        // Format timestamp
+                        const date = new Date(item.verified_at);
+                        const formattedDate = date.toLocaleString();
+
+                        // Create classification badge
+                        let badgeHtml = "";
+                        if (item.status === "Genuine") {
+                            badgeHtml = `<span class="badge-status badge-genuine">Genuine</span>`;
+                        } else {
+                            badgeHtml = `<span class="badge-status badge-forged">Forged</span>`;
+                        }
+
+                        row.innerHTML = `
+                            <td style="padding: 14px 12px; font-weight: 500;">${formattedDate}</td>
+                            <td style="padding: 14px 12px; font-family: monospace; color: #4a5568;">${item.filename}</td>
+                            <td style="padding: 14px 12px;">${badgeHtml}</td>
+                            <td style="padding: 14px 12px; font-weight: bold; color: #0875c9;">${item.confidence.toFixed(2)}%</td>
+                            <td style="padding: 14px 12px;">
+                                <button class="view-btn" data-img="${item.match_image}" data-desc="${item.status} Signature Verification Map for ${item.filename} (${item.confidence.toFixed(2)}% Confidence)">
+                                    View Map
+                                </button>
+                            </td>
+                            <td style="padding: 14px 12px;">
+                                <a href="/download_report/${item.id}" target="_blank" style="background: #e8f5ff; color: #0875c9; border: 1px solid #bce1fe; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: bold; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; transition: background 0.2s;" onmouseover="this.style.background='#d0eaff'" onmouseout="this.style.background='#e8f5ff'">
+                                    📄 PDF Report
+                                </a>
+                            </td>
+                        `;
+                        tbody.appendChild(row);
+                    });
+
+                    // Add click event to buttons dynamically
+                    document.querySelectorAll(".view-btn").forEach(btn => {
+                        btn.addEventListener("click", function() {
+                            const imgPath = this.getAttribute("data-img");
+                            const desc = this.getAttribute("data-desc");
+                            openModal(imgPath, desc);
+                        });
+                    });
+                } else {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="6" style="padding: 24px; text-align: center; color: #a0aec0;">
+                                No verifications performed yet. Your history will appear here.
+                            </td>
+                        </tr>
+                    `;
+                }
+            })
+            .catch(error => {
+                console.error("Error loading history:", error);
+            });
+        }
+
+        // 6. Modal Functions
+        function openModal(imgUrl, captionText) {
+            modal.style.display = "flex";
+            modalImg.src = imgUrl;
+            modalCaption.textContent = captionText;
+        }
+
+        function closeModal() {
+            modal.style.display = "none";
+            modalImg.src = "";
+            modalCaption.textContent = "";
+        }
+
+        closeModalBtn.addEventListener("click", closeModal);
+        window.addEventListener("click", function(e) {
+            if (e.target === modal) {
+                closeModal();
+            }
+        });
+
+        // Initialize history table on load
+        loadVerificationHistory();
+
+    });
+
+</script>
+
+
+</body>
+
+</html>
