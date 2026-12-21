@@ -1,8 +1,13 @@
 Flask
 gunicorn
-opencv-python-headless
+opencv-python
 numpy
 scikit-image
 reportlab
 waitress
 Werkzeug
+tensorflow
+matplotlib
+seaborn
+pandas
+scikit-learn

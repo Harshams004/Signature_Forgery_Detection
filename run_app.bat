@@ -39,8 +39,8 @@ echo        Edge, Firefox, Mobile Phones, Tablets, and PCs without limits!
 echo =======================================================================
 echo.
 
-:: Open default web browser locally
-start http://127.0.0.1:5000
+:: Open default web browser locally after brief delay for server initialization
+start "" /b cmd /c "timeout /t 3 /nobreak >nul & start http://127.0.0.1:5000"
 
 :: Start Waitress Production Server via python
 "venv\Scripts\python.exe" app.py

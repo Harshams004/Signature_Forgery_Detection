@@ -5,3 +5,7 @@ signature_verify.db
 uploads/
 .env
 *.pdf
+Dataset.zip
+dataset/extract/
+scratch/
+.vscode/

@@ -639,7 +639,6 @@
 
         </span>
 
-
         <a
             href="/logout"
             class="logout"
@@ -1322,44 +1321,70 @@
 
         // 3. File upload handler
         function handleFileUpload(file) {
-            // Validate file type
             const allowedTypes = ["image/png", "image/jpeg", "image/jpg"];
-            if (!allowedTypes.includes(file.type)) {
-                alert("Please upload a PNG or JPEG image file.");
+            const isImage = allowedTypes.includes(file.type) || (file.name && /\.(png|jpe?g)$/i.test(file.name));
+
+            if (!isImage) {
+                alert("Please upload a PNG or JPEG image.");
                 return;
             }
 
-            // Show loading state
             defaultState.style.display = "none";
             loaderState.style.display = "block";
-            
-            // Build form data
+
             const formData = new FormData();
             formData.append("new-signature", file);
 
-            // Fetch request to backend
             fetch("/verify", {
                 method: "POST",
-                body: formData
+                body: formData,
+                headers: {
+                    "Accept": "application/json"
+                },
+                credentials: "same-origin"
             })
-            .then(response => {
-                if (!response.ok) {
-                    return response.json().then(err => {
-                        throw new Error(err.message || "Failed to process verification.");
-                    });
+            .then(async response => {
+                const contentType = response.headers.get("content-type") || "";
+
+                if (response.redirected && response.url.includes("/login")) {
+                    window.location.href = "/login";
+                    throw new Error("Your session expired. Please log in again.");
                 }
-                return response.json();
+
+                if (!contentType.includes("application/json")) {
+                    const responseText = await response.text();
+                    console.error("Unexpected /verify response:", {
+                        status: response.status,
+                        url: response.url,
+                        response: responseText
+                    });
+
+                    throw new Error(
+                        "The server returned an HTML page instead of JSON (HTTP " +
+                        response.status +
+                        "). Please check the Flask/Render logs."
+                    );
+                }
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message || "Verification failed.");
+                }
+
+                return data;
             })
             .then(data => {
                 if (data.status === "success") {
                     displayResults(data);
                     loadVerificationHistory();
                 } else {
-                    throw new Error(data.message || "Unknown verification error.");
+                    throw new Error(data.message || "Verification failed.");
                 }
             })
             .catch(error => {
-                alert("Error: " + error.message);
+                console.error("Verification error:", error);
+                alert("Verification Error: " + error.message);
                 resetUploadBox();
             });
         }
@@ -1417,8 +1442,19 @@
         // 5. Load history records
         function loadVerificationHistory() {
             fetch("/api/verifications")
-            .then(response => response.json())
+            .then(async response => {
+                const contentType = response.headers.get("content-type") || "";
+                if (!contentType.includes("application/json")) {
+                    if (response.status === 401) {
+                        window.location.href = "/login";
+                        return null;
+                    }
+                    throw new Error("Non-JSON response received.");
+                }
+                return response.json();
+            })
             .then(data => {
+                if (!data) return;
                 const tbody = document.getElementById("history-tbody");
                 tbody.innerHTML = "";
 
@@ -1510,4 +1546,4 @@
 
 </body>
 
-</html>
+</html>

@@ -1,8 +1,8 @@
-cnn_accuracy:0.5
-cnn_precision:0.0
-cnn_recall:0.0
-cnn_f1:0.0
-siamese_accuracy:0.8888888888888888
-siamese_precision:0.8846153846153846
-siamese_recall:0.8944444444444445
-siamese_f1:0.8895027624309392
+cnn_accuracy:0.5259740352630615
+cnn_precision:0.5134072303771973
+cnn_recall:0.9822161197662354
+cnn_f1:0.6743367006575011
+siamese_accuracy:0.840864896774292
+siamese_precision:0.8424389958381653
+siamese_recall:0.8387566804885864
+siamese_f1:0.8405938054839784

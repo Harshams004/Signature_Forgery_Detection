@@ -4,7 +4,9 @@ from flask import (
     request,
     session,
     redirect,
-    send_from_directory
+    send_from_directory,
+    jsonify,
+    send_file
 )
 
 import os
@@ -23,6 +25,8 @@ from werkzeug.security import (
 app = Flask(__name__)
 
 app.secret_key = "signature_verify_secret_key"
+app.config["TEMPLATES_AUTO_RELOAD"] = True
+app.jinja_env.auto_reload = True
 
 
 # =========================================================
@@ -196,6 +200,15 @@ def register():
             <a href="/register">Go Back</a>
             """
 
+        # Enforce @gmail.com domain
+        email_str = email.strip().lower()
+        if not email_str.endswith("@gmail.com") or len(email_str.split("@")[0]) == 0:
+            return """
+            <h2>Registration Failed</h2>
+            <p>Only email addresses with the @gmail.com domain are accepted.</p>
+            <a href="/register">Go Back</a>
+            """
+
         # Check signatures
         for signature in signatures:
 
@@ -357,6 +370,21 @@ def login():
             </a>
             """
 
+        # Enforce @gmail.com domain
+        email_str = email.strip().lower()
+        if not email_str.endswith("@gmail.com") or len(email_str.split("@")[0]) == 0:
+            return """
+            <h2>Login Failed</h2>
+
+            <p>
+            Only email addresses with the @gmail.com domain are accepted.
+            </p>
+
+            <a href="/login">
+            Try Again
+            </a>
+            """
+
         # Connect database
         connection = get_db_connection()
 
@@ -455,6 +483,7 @@ def uploaded_file(filename):
 # =========================================================
 
 @app.route("/dashboard")
+@app.route("/dashboard_fixed")
 def dashboard():
 
     # User must be logged in
@@ -464,9 +493,9 @@ def dashboard():
 
 
     # IMPORTANT:
-    # Render the actual dashboard.html
+    # Render the actual dashboard
     return render_template(
-        "dashboard.html",
+        "dashboard_fixed.html",
         name=session["user_name"],
         email=session["user_email"]
     )
@@ -493,13 +522,13 @@ def verify():
 
     if "user_id" not in session:
 
-        return {"status": "error", "message": "Unauthorized"}, 401
+        return jsonify({"status": "error", "message": "Unauthorized"}), 401
 
     file = request.files.get("new-signature")
 
     if not file or file.filename == "":
 
-        return {"status": "error", "message": "No file uploaded"}, 400
+        return jsonify({"status": "error", "message": "No file uploaded"}), 400
 
     user_id = session["user_id"]
     email = session["user_email"]
@@ -554,10 +583,10 @@ def verify():
 
         connection.close()
 
-        return {
+        return jsonify({
             "status": "error",
             "message": "Reference signatures not found. Please re-register."
-        }, 400
+        }), 400
 
     ref_paths = [row["file_path"] for row in refs]
 
@@ -582,10 +611,10 @@ def verify():
 
         connection.close()
 
-        return {
+        return jsonify({
             "status": "error",
             "message": f"Verification failed: {str(e)}"
-        }, 500
+        }), 500
 
     web_query_path = f"/uploads/{safe_email}/verifications/{query_filename}"
     web_match_path = f"/uploads/{safe_email}/verifications/{match_filename}"
@@ -630,7 +659,7 @@ def verify():
     connection.commit()
     connection.close()
 
-    return {
+    return jsonify({
         "status": "success",
         "verification_id": verification_id,
         "result": result["status"],
@@ -643,7 +672,7 @@ def verify():
         "best_match_idx": result["best_reference_number"],
         "query_image": web_query_path,
         "match_image": web_match_path
-    }
+    })
 
 
 # =========================================================
@@ -744,7 +773,6 @@ def download_latest_report():
     return redirect(f"/download_report/{row['id']}")
 
 
-
 # =========================================================
 # GET VERIFICATION HISTORY
 # =========================================================
@@ -754,7 +782,7 @@ def api_verifications():
 
     if "user_id" not in session:
 
-        return {"status": "error", "message": "Unauthorized"}, 401
+        return jsonify({"status": "error", "message": "Unauthorized"}), 401
 
     user_id = session["user_id"]
     connection = get_db_connection()
@@ -784,7 +812,24 @@ def api_verifications():
             "verified_at": row["verified_at"]
         })
 
-    return {"status": "success", "verifications": records}
+    return jsonify({"status": "success", "verifications": records})
+
+
+# =========================================================
+# GLOBAL ERROR HANDLERS (ENFORCE JSON RESPONSES FOR API)
+# =========================================================
+
+@app.errorhandler(500)
+def handle_500_error(e):
+    if request.path.startswith("/verify") or request.path.startswith("/api/"):
+        return jsonify({"status": "error", "message": f"Server Error: {str(e)}"}), 500
+    return f"<h2>500 Internal Server Error</h2><p>{str(e)}</p>", 500
+
+@app.errorhandler(404)
+def handle_404_error(e):
+    if request.path.startswith("/verify") or request.path.startswith("/api/"):
+        return jsonify({"status": "error", "message": "Endpoint not found"}), 404
+    return "<h2>404 Not Found</h2>", 404
 
 
 
@@ -818,4 +863,4 @@ if __name__ == "__main__":
         from waitress import serve
         serve(app, host="0.0.0.0", port=port, threads=16)
     except ImportError:
-        app.run(host="0.0.0.0", port=port, debug=False, use_reloader=False)
+        app.run(host="0.0.0.0", port=port, debug=False, use_reloader=False)
