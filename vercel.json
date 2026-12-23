@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "fluid": true,
+  "functions": {
+    "app.py": {
+      "maxDuration": 300,
+      "excludeFiles": "{dataset/**,Dataset.zip,scratch/**,reports/**,uploads/**,venv/**,__pycache__/**,*.pdf,*.db,train_dataset.py,generate_sample_report.py,sample_report.pdf}"
+    }
+  }
+}

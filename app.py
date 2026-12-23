@@ -1,20 +1,31 @@
 from flask import (
     Flask,
+    Response,
     render_template,
     request,
     session,
     redirect,
-    send_from_directory,
     jsonify,
     send_file
 )
 
 import os
-import sqlite3
 
 from werkzeug.security import (
     generate_password_hash,
     check_password_hash
+)
+
+from storage_backend import (
+    db_fetchall,
+    db_fetchone,
+    db_insert,
+    ensure_local_file,
+    get_db_connection,
+    get_temp_work_path,
+    initialize_database,
+    read_upload_bytes,
+    save_upload_bytes,
 )
 
 
@@ -24,139 +35,20 @@ from werkzeug.security import (
 
 app = Flask(__name__)
 
-app.secret_key = "signature_verify_secret_key"
+app.secret_key = os.environ.get("SECRET_KEY", "signature_verify_secret_key")
 app.config["TEMPLATES_AUTO_RELOAD"] = True
 app.jinja_env.auto_reload = True
 
 
-# =========================================================
-# CONFIGURATION
-# =========================================================
-
-UPLOAD_FOLDER = "uploads"
-DATABASE = "signature_verify.db"
-
-app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
-
-os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+_DB_INITIALIZED = False
 
 
-# =========================================================
-# DATABASE CONNECTION
-# =========================================================
-
-def get_db_connection():
-
-    connection = sqlite3.connect(DATABASE)
-
-    connection.row_factory = sqlite3.Row
-
-    return connection
-
-
-# =========================================================
-# INITIALIZE DATABASE
-# =========================================================
-
-def initialize_database():
-
-    connection = get_db_connection()
-
-    cursor = connection.cursor()
-
-    cursor.execute("""
-        CREATE TABLE IF NOT EXISTS users (
-
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-
-            name TEXT NOT NULL,
-
-            email TEXT UNIQUE NOT NULL,
-
-            phone TEXT NOT NULL,
-
-            password TEXT NOT NULL,
-
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-
-        )
-    """)
-
-    cursor.execute("""
-        CREATE TABLE IF NOT EXISTS signatures (
-
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-
-            user_id INTEGER NOT NULL,
-
-            signature_number INTEGER NOT NULL,
-
-            file_path TEXT NOT NULL,
-
-            FOREIGN KEY (user_id)
-            REFERENCES users(id)
-
-        )
-    """)
-
-    cursor.execute("""
-        CREATE TABLE IF NOT EXISTS verifications (
-
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-
-            user_id INTEGER NOT NULL,
-
-            filename TEXT NOT NULL,
-
-            result_status TEXT NOT NULL,
-
-            confidence_score REAL NOT NULL,
-
-            similarity_score REAL DEFAULT 0.0,
-
-            ssim_score REAL DEFAULT 0.0,
-
-            orb_score REAL DEFAULT 0.0,
-
-            consistency_score REAL DEFAULT 0.0,
-
-            threshold_score REAL DEFAULT 0.0,
-
-            best_match_idx INTEGER DEFAULT 1,
-
-            match_image_path TEXT,
-
-            query_image_path TEXT,
-
-            verified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-
-            FOREIGN KEY (user_id)
-            REFERENCES users(id)
-
-        )
-    """)
-
-    # Safe migration for pre-existing sqlite databases
-    existing_cols = [row[1] for row in cursor.execute("PRAGMA table_info(verifications)").fetchall()]
-    new_cols = {
-        "similarity_score": "REAL DEFAULT 0.0",
-        "ssim_score": "REAL DEFAULT 0.0",
-        "orb_score": "REAL DEFAULT 0.0",
-        "consistency_score": "REAL DEFAULT 0.0",
-        "threshold_score": "REAL DEFAULT 0.0",
-        "best_match_idx": "INTEGER DEFAULT 1",
-        "query_image_path": "TEXT"
-    }
-    for col_name, col_type in new_cols.items():
-        if col_name not in existing_cols:
-            cursor.execute(f"ALTER TABLE verifications ADD COLUMN {col_name} {col_type}")
-
-    connection.commit()
-
-    connection.close()
-
-
-initialize_database()
+@app.before_request
+def ensure_db_ready():
+    global _DB_INITIALIZED
+    if not _DB_INITIALIZED:
+        initialize_database()
+        _DB_INITIALIZED = True
 
 
 # =========================================================
@@ -167,6 +59,18 @@ initialize_database()
 def home():
 
     return render_template("index.html")
+
+
+@app.route("/about")
+def about():
+
+    return redirect("/#about")
+
+
+@app.route("/features")
+def features():
+
+    return redirect("/#features")
 
 
 # =========================================================
@@ -222,17 +126,16 @@ def register():
 
         connection = get_db_connection()
 
-        cursor = connection.cursor()
-
         # Check if email already exists
-        existing_user = cursor.execute(
+        existing_user = db_fetchone(
+            connection,
             """
             SELECT id
             FROM users
             WHERE email = ?
             """,
             (email,)
-        ).fetchone()
+        )
 
         if existing_user:
 
@@ -248,7 +151,8 @@ def register():
         hashed_password = generate_password_hash(password)
 
         # Insert user
-        cursor.execute(
+        user_id = db_insert(
+            connection,
             """
             INSERT INTO users
             (
@@ -267,41 +171,23 @@ def register():
             )
         )
 
-        user_id = cursor.lastrowid
-
-        # Create user folder
+        # Save five signatures to storage backend (Vercel Blob or local disk)
         safe_email = (
             email
             .replace("@", "_")
             .replace(".", "_")
         )
 
-        user_folder = os.path.join(
-            app.config["UPLOAD_FOLDER"],
-            safe_email
-        )
-
-        os.makedirs(
-            user_folder,
-            exist_ok=True
-        )
-
-        # Save five signatures
         for i, signature in enumerate(
             signatures,
             start=1
         ):
 
-            filename = f"signature_{i}.png"
+            rel_path = f"{safe_email}/signature_{i}.png"
+            file_path = save_upload_bytes(rel_path, signature.read())
 
-            file_path = os.path.join(
-                user_folder,
-                filename
-            )
-
-            signature.save(file_path)
-
-            cursor.execute(
+            db_insert(
+                connection,
                 """
                 INSERT INTO signatures
                 (
@@ -389,14 +275,15 @@ def login():
         connection = get_db_connection()
 
         # Find user
-        user = connection.execute(
+        user = db_fetchone(
+            connection,
             """
             SELECT *
             FROM users
             WHERE email = ?
             """,
             (email,)
-        ).fetchone()
+        )
 
         connection.close()
 
@@ -471,11 +358,10 @@ def login():
 
 @app.route("/uploads/<path:filename>")
 def uploaded_file(filename):
-
-    return send_from_directory(
-        app.config["UPLOAD_FOLDER"],
-        filename
-    )
+    data, mime = read_upload_bytes(filename)
+    if data is None:
+        return "File not found", 404
+    return Response(data, mimetype=mime)
 
 
 # =========================================================
@@ -538,18 +424,6 @@ def verify():
         .replace(".", "_")
     )
 
-    # Create verification folder for user
-    user_verification_folder = os.path.join(
-        app.config["UPLOAD_FOLDER"],
-        safe_email,
-        "verifications"
-    )
-
-    os.makedirs(
-        user_verification_folder,
-        exist_ok=True
-    )
-
     # Save query file with timestamp
     from datetime import datetime
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -558,18 +432,15 @@ def verify():
         ext = ".png"
 
     query_filename = f"query_{timestamp}{ext}"
-    query_path = os.path.join(
-        user_verification_folder,
-        query_filename
-    )
-
-    file.save(query_path)
+    query_rel_path = f"{safe_email}/verifications/{query_filename}"
+    stored_query_path = save_upload_bytes(query_rel_path, file.read())
+    query_path = ensure_local_file(stored_query_path)
 
     # Load references
     connection = get_db_connection()
-    cursor = connection.cursor()
 
-    refs = cursor.execute(
+    refs = db_fetchall(
+        connection,
         """
         SELECT file_path
         FROM signatures
@@ -577,7 +448,7 @@ def verify():
         ORDER BY signature_number ASC
         """,
         (user_id,)
-    ).fetchall()
+    )
 
     if len(refs) < 5:
 
@@ -588,14 +459,18 @@ def verify():
             "message": "Reference signatures not found. Please re-register."
         }), 400
 
-    ref_paths = [row["file_path"] for row in refs]
+    ref_paths = [ensure_local_file(row["file_path"]) for row in refs]
+    if any(p is None for p in ref_paths):
+        connection.close()
+        return jsonify({
+            "status": "error",
+            "message": "Reference signature files are unavailable. Please re-register."
+        }), 400
 
     # Matching comparison output image
     match_filename = f"match_{timestamp}.png"
-    match_path = os.path.join(
-        user_verification_folder,
-        match_filename
-    )
+    match_rel_path = f"{safe_email}/verifications/{match_filename}"
+    match_temp_path = get_temp_work_path(match_rel_path)
 
     import signature_verifier
 
@@ -604,7 +479,7 @@ def verify():
         result = signature_verifier.verify_signature(
             query_path,
             ref_paths,
-            output_match_path=match_path
+            output_match_path=match_temp_path
         )
 
     except Exception as e:
@@ -616,11 +491,16 @@ def verify():
             "message": f"Verification failed: {str(e)}"
         }), 500
 
+    if os.path.exists(match_temp_path):
+        with open(match_temp_path, "rb") as mf:
+            save_upload_bytes(match_rel_path, mf.read())
+
     web_query_path = f"/uploads/{safe_email}/verifications/{query_filename}"
     web_match_path = f"/uploads/{safe_email}/verifications/{match_filename}"
 
     # Insert log with full metric breakdown
-    cursor.execute(
+    verification_id = db_insert(
+        connection,
         """
         INSERT INTO verifications (
             user_id,
@@ -654,8 +534,6 @@ def verify():
         )
     )
 
-    verification_id = cursor.lastrowid
-
     connection.commit()
     connection.close()
 
@@ -686,9 +564,9 @@ def download_report(verification_id):
 
     user_id = session["user_id"]
     connection = get_db_connection()
-    cursor = connection.cursor()
 
-    row = cursor.execute(
+    row = db_fetchone(
+        connection,
         """
         SELECT v.*, u.name as user_name, u.email as user_email
         FROM verifications v
@@ -696,7 +574,7 @@ def download_report(verification_id):
         WHERE v.id = ? AND v.user_id = ?
         """,
         (verification_id, user_id)
-    ).fetchone()
+    )
 
     connection.close()
 
@@ -705,16 +583,8 @@ def download_report(verification_id):
 
     row_dict = dict(row)
 
-    # Resolve physical paths for images
-    def get_abs_path(web_path):
-        if not web_path:
-            return None
-        clean_path = web_path.lstrip("/").replace("/", os.sep)
-        abs_p = os.path.join(app.root_path, clean_path)
-        return abs_p if os.path.exists(abs_p) else None
-
-    match_abs = get_abs_path(row_dict.get("match_image_path"))
-    query_abs = get_abs_path(row_dict.get("query_image_path"))
+    match_abs = ensure_local_file(row_dict.get("match_image_path"))
+    query_abs = ensure_local_file(row_dict.get("query_image_path"))
 
     from pdf_generator import generate_verification_pdf
     from flask import send_file
@@ -754,9 +624,9 @@ def download_latest_report():
 
     user_id = session["user_id"]
     connection = get_db_connection()
-    cursor = connection.cursor()
 
-    row = cursor.execute(
+    row = db_fetchone(
+        connection,
         """
         SELECT id FROM verifications
         WHERE user_id = ?
@@ -764,7 +634,7 @@ def download_latest_report():
         LIMIT 1
         """,
         (user_id,)
-    ).fetchone()
+    )
     connection.close()
 
     if not row:
@@ -786,9 +656,9 @@ def api_verifications():
 
     user_id = session["user_id"]
     connection = get_db_connection()
-    cursor = connection.cursor()
 
-    verifications = cursor.execute(
+    verifications = db_fetchall(
+        connection,
         """
         SELECT id, filename, result_status, confidence_score, match_image_path, verified_at
         FROM verifications
@@ -796,7 +666,7 @@ def api_verifications():
         ORDER BY verified_at DESC
         """,
         (user_id,)
-    ).fetchall()
+    )
 
     connection.close()
 

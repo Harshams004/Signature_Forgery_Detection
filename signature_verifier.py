@@ -18,6 +18,8 @@ CANONICAL_SIZE = (256, 128)  # width, height
 AI_INPUT_SIZE = (128, 128)
 
 
+_BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
 if tf is not None:
     try:
         @tf.keras.utils.register_keras_serializable(package="Custom")
@@ -33,6 +35,42 @@ if tf is not None:
             pass
 
 
+def _build_siamese_architecture(input_shape=(128, 128, 1)):
+    """Rebuilds the Siamese architecture to load weights when Lambda deserialization fails."""
+    layers = tf.keras.layers
+    models = tf.keras.models
+
+    base_in = layers.Input(shape=input_shape, name="signature_input")
+    x = layers.Conv2D(32, (3, 3), activation='relu', padding='same')(base_in)
+    x = layers.BatchNormalization()(x)
+    x = layers.MaxPooling2D((2, 2))(x)
+    x = layers.Dropout(0.25)(x)
+
+    x = layers.Conv2D(64, (3, 3), activation='relu', padding='same')(x)
+    x = layers.BatchNormalization()(x)
+    x = layers.MaxPooling2D((2, 2))(x)
+    x = layers.Dropout(0.25)(x)
+
+    x = layers.Conv2D(128, (3, 3), activation='relu', padding='same')(x)
+    x = layers.BatchNormalization()(x)
+    x = layers.MaxPooling2D((2, 2))(x)
+    x = layers.Dropout(0.25)(x)
+
+    x = layers.Flatten()(x)
+    x = layers.Dense(256, activation='relu')(x)
+    x = layers.BatchNormalization()(x)
+    embeddings = layers.Dense(128, activation='linear', name="embeddings")(x)
+    base_cnn = models.Model(inputs=base_in, outputs=embeddings, name="Siamese_Base_Extractor")
+
+    input_ref = layers.Input(shape=input_shape, name="reference_signature")
+    input_q = layers.Input(shape=input_shape, name="questioned_signature")
+    emb_ref = base_cnn(input_ref)
+    emb_q = base_cnn(input_q)
+    distance = L1Distance(name="l1_distance")([emb_ref, emb_q])
+    out = layers.Dense(1, activation='sigmoid', name="similarity_score")(distance)
+    return models.Model(inputs=[input_ref, input_q], outputs=out, name="Siamese_Neural_Network")
+
+
 def load_ai_models():
     """
     Safely loads trained Siamese Neural Network and CNN Classifier models.
@@ -43,9 +81,10 @@ def load_ai_models():
     if tf is None:
         return None, None
 
-    siamese_path = os.path.join("models", "siamese_model.keras")
-    cnn_path = os.path.join("models", "cnn_model.keras")
-    extractor_path = os.path.join("models", "feature_extractor.keras")
+    models_dir = os.path.join(_BASE_DIR, "models")
+    siamese_path = os.path.join(models_dir, "siamese_model.keras")
+    cnn_path = os.path.join(models_dir, "cnn_model.keras")
+    extractor_path = os.path.join(models_dir, "feature_extractor.keras")
 
     if _FEATURE_EXTRACTOR is None and os.path.exists(extractor_path):
         try:
@@ -62,14 +101,28 @@ def load_ai_models():
                 pass
             custom_objs = {"L1Distance": L1Distance} if 'L1Distance' in globals() else {}
             _SIAMESE_MODEL = tf.keras.models.load_model(siamese_path, custom_objects=custom_objs, safe_mode=False, compile=False)
-            if _FEATURE_EXTRACTOR is None:
-                try:
-                    _FEATURE_EXTRACTOR = _SIAMESE_MODEL.get_layer("Siamese_Base_Extractor")
-                except Exception:
-                    _FEATURE_EXTRACTOR = None
-            print("[INFO] Deep Learning Siamese Model loaded successfully.")
         except Exception as e:
-            print(f"[WARNING] Could not load Siamese Model: {e}")
+            # Fallback for Keras 3 Lambda layer deserialization: load weights from .keras archive
+            try:
+                import tempfile
+                import zipfile
+                weights_tmp = os.path.join(tempfile.gettempdir(), "siamese_model.weights.h5")
+                with zipfile.ZipFile(siamese_path, "r") as zf:
+                    with open(weights_tmp, "wb") as out_f:
+                        out_f.write(zf.read("model.weights.h5"))
+                rebuilt = _build_siamese_architecture()
+                rebuilt.load_weights(weights_tmp)
+                _SIAMESE_MODEL = rebuilt
+                print("[INFO] Deep Learning Siamese Model loaded via weights fallback.")
+            except Exception as fallback_err:
+                print(f"[WARNING] Could not load Siamese Model: {e} | Fallback failed: {fallback_err}")
+
+        if _SIAMESE_MODEL is not None and _FEATURE_EXTRACTOR is None:
+            try:
+                _FEATURE_EXTRACTOR = _SIAMESE_MODEL.get_layer("Siamese_Base_Extractor")
+            except Exception:
+                _FEATURE_EXTRACTOR = None
+            print("[INFO] Deep Learning Siamese Model loaded successfully.")
 
     if _CNN_MODEL is None and os.path.exists(cnn_path):
         try:
@@ -393,7 +446,9 @@ def create_forensic_visualization(query_path, best_ref_path, output_path, status
     )
 
     combined = np.vstack([banner, img_matches])
-    os.makedirs(os.path.dirname(output_path), exist_ok=True)
+    out_dir = os.path.dirname(output_path)
+    if out_dir:
+        os.makedirs(out_dir, exist_ok=True)
     cv2.imwrite(output_path, combined)
 
 

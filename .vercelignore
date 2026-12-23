@@ -1,0 +1,14 @@
+venv/
+__pycache__/
+*.pyc
+dataset/
+Dataset.zip
+scratch/
+uploads/
+reports/
+*.db
+*.pdf
+.vscode/
+.env
+train_dataset.py
+generate_sample_report.py
